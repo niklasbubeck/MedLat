@@ -219,6 +219,36 @@ def test_dispersive_loss_collapsed_representations():
     )
 
 
+def test_dispersive_loss_bounded_below():
+    """Diagonal terms bound the loss at -log B, however far apart samples are."""
+    import math
+    from medlat.alignments import DispersiveLoss
+    disp = DispersiveLoss()
+    far = torch.randn(8, 16, 64) * 1e6
+    loss = disp(far)
+    assert torch.isfinite(loss)
+    assert loss >= -math.log(8) - 1e-5
+    assert torch.allclose(loss, torch.tensor(-math.log(8)), atol=1e-4)
+
+
+def test_dispersive_loss_matches_official_formula():
+    """Same value as the reference code: log mean exp(-pdist^2 / D) over the full matrix."""
+    from medlat.alignments import DispersiveLoss
+    z = torch.randn(6, 4, 8)
+    flat = z.reshape(6, -1)
+    d = torch.cdist(flat, flat).pow(2) / flat.shape[1]  # full 6x6, diagonal = 0
+    ref = torch.log(torch.exp(-d).mean())
+    assert torch.allclose(DispersiveLoss()(z), ref, atol=1e-5)
+
+
+def test_dispersive_loss_scale_invariant_in_dimension():
+    """Dividing by D keeps the loss O(1) for wide hidden states, so it never saturates at init."""
+    import math
+    from medlat.alignments import DispersiveLoss
+    loss = DispersiveLoss()(torch.randn(8, 256, 768))
+    assert -math.log(8) + 0.01 < loss < 0
+
+
 @requires_timm
 def test_dispersive_loss_dit_forward():
     """Dispersive loss fires during training and is absent during eval."""

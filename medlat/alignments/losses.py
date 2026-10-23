@@ -121,12 +121,19 @@ class DispersiveLoss(nn.Module):
     hidden-state space.  Operates on pairwise squared-L2 distances
     between flattened hidden states — no teacher or target needed.
 
-    ``L_disp = log mean_ij exp( -||z_i - z_j||^2 / tau )``
+    ``L_disp = log mean_ij exp( -||z_i - z_j||^2 / (D * tau) )``
+
+    Matches the official implementation (github.com/raywang4/DispLoss):
+    the squared distance is divided by the flattened feature dimension ``D``,
+    and the mean runs over the full ``B x B`` matrix, diagonal included. The
+    diagonal terms (``exp(0) = 1``) bound the loss below by ``-log B``; without
+    them the loss is unbounded and drives the features apart without limit.
+    ``tau=1`` reproduces the official code.
 
     Reference: "Diffuse and Disperse", arXiv:2506.09027.
     """
 
-    def __init__(self, tau: float = 0.5):
+    def __init__(self, tau: float = 1.0):
         super().__init__()
         self.tau = tau
 
@@ -136,7 +143,8 @@ class DispersiveLoss(nn.Module):
         Args:
             z: ``(B, L, D)`` token sequences or ``(B, D)`` vectors.
         """
-        z_flat = z.reshape(z.shape[0], -1)
-        dists = torch.pdist(z_flat, p=2).pow(2)
-        scaled = -dists / self.tau
-        return torch.logsumexp(scaled, dim=0) - math.log(max(scaled.shape[0], 1))
+        z_flat = z.reshape(z.shape[0], -1).float()
+        dists = torch.pdist(z_flat, p=2).pow(2) / z_flat.shape[1]
+        # Upper triangle twice (i<j and j<i) plus the B zero-distance diagonal terms.
+        full = torch.cat([dists, dists, dists.new_zeros(z_flat.shape[0])])
+        return torch.logsumexp(-full / self.tau, dim=0) - math.log(full.shape[0])
