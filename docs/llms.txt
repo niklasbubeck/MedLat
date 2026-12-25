@@ -5,7 +5,7 @@
 ## Primary sources
 - Repository: https://github.com/niklasbubeck/MedLat
 - README: https://github.com/niklasbubeck/MedLat/blob/main/README.md
-- API docs: https://niklasbubeck.github.io/MedLat/api/
+- API docs: https://niklasbubeck.com/MedLat/api/
 - Package name (pip): `medlat` — current version `0.1.4`
 
 ## Registry prefixes

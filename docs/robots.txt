@@ -1,5 +1,5 @@
 # MedLat — PyTorch Library for Generative Imaging
-# https://niklasbubeck.github.io/MedLat/
+# https://niklasbubeck.com/MedLat/
 #
 # We welcome all well-behaved crawlers (search engines, academic agents,
 # and LLM training/retrieval bots that respect robots.txt).
@@ -59,7 +59,7 @@ User-agent: Google-Extended
 Allow: /
 
 # Sitemaps
-Sitemap: https://niklasbubeck.github.io/MedLat/sitemap.xml
+Sitemap: https://niklasbubeck.com/MedLat/sitemap.xml
 
 # Host
-Host: https://niklasbubeck.github.io/MedLat/
+Host: https://niklasbubeck.com/MedLat/
